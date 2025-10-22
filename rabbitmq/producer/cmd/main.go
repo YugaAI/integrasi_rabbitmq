@@ -16,7 +16,6 @@ func main() {
 	queueName := "email"
 	routingKey := "email"
 	rabbitMQ := infrastructure.NewConfigRabbitMQ(rabbitURL)
-	//defer rabbitMQ.Close()
 
 	repo := repository.NewRabbitRepository(rabbitMQ.Channel)
 	if err := repo.SetupProducer(exchangeName, queueName, routingKey); err != nil {

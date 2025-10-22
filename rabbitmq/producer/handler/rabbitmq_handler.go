@@ -4,13 +4,14 @@ import (
 	"github.com/gin-gonic/gin"
 )
 
+// kontrak untuk layer service yang bisa mengirim pesan
 type RabbitMQService interface {
 	PublishMessage(payload interface{}) error
 }
 
 type RabbitmqHandler struct {
 	*gin.Engine
-	service RabbitMQService
+	service RabbitMQService //dependency ke service layer yang akan menangani logika publish.
 }
 
 func NewRabbitmqHandler(r *gin.Engine, service RabbitMQService) {
