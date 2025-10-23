@@ -8,11 +8,6 @@ import (
 	"github.com/rabbitmq/amqp091-go"
 )
 
-// kontrak untuk layer repository
-// Tujuannya agar service tidak tergantung langsung pada implementasi repository
-type RabbitRepository interface {
-	SetupExchangeAndQueue(exchangeName, queueName, routingKey string) error
-}
 type RabbitMQService struct {
 	Channel    *amqp091.Channel
 	Exchange   string

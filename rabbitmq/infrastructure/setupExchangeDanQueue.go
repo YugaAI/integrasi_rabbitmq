@@ -1,4 +1,4 @@
-package repository
+package infrastructure
 
 import (
 	"fmt"
@@ -10,15 +10,26 @@ type RabbitRepository struct {
 	Channel *amqp091.Channel //jalur komunikasi antara RabbitMQ server dan client
 }
 
-// Mengembalikan instance RabbitRepository yang berisi channel aktif.
-func NewRabbitRepository(ch *amqp091.Channel) *RabbitRepository {
+func NewRabbitRepositoryNotifikasi(ch *amqp091.Channel) *RabbitRepository {
+	return &RabbitRepository{
+		Channel: ch,
+	}
+}
+
+func NewRabbitRepositorySMS(ch *amqp091.Channel) *RabbitRepository {
+	return &RabbitRepository{
+		Channel: ch,
+	}
+}
+
+func NewRabbitRepositoryEmail(ch *amqp091.Channel) *RabbitRepository {
 	return &RabbitRepository{
 		Channel: ch,
 	}
 }
 
 // Setup khusus untuk Producer (declare exchange & queue)
-func (r *RabbitRepository) SetupProducer(exchange, queue, routingKey string) error {
+func (r *RabbitRepository) SetupExchangeQueue(exchange, queue, routingKey string) error {
 	// Membuat atau memastikan Exchange terdaftar di RabbitMQ
 	if err := r.Channel.ExchangeDeclare(
 		exchange,

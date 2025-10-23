@@ -4,7 +4,6 @@ import (
 	"log"
 	"rabbitmq/infrastructure"
 	"rabbitmq/producer/handler"
-	"rabbitmq/producer/repository"
 	"rabbitmq/producer/service"
 
 	"github.com/gin-gonic/gin"
@@ -13,19 +12,20 @@ import (
 func main() {
 	rabbitURL := "amqp://userYuga:@testingACIYuga123!@devclmq.asuransiciputra.com:5653/mq_rnd_yuga"
 	exchangeName := "notifikasi"
-	queueName := "email"
-	routingKey := "email"
+
 	rabbitMQ := infrastructure.NewConfigRabbitMQ(rabbitURL)
-
-	repo := repository.NewRabbitRepository(rabbitMQ.Channel)
-	if err := repo.SetupProducer(exchangeName, queueName, routingKey); err != nil {
-		log.Fatalf("Failed to setup exchange and queue: %v", err)
+	//Email
+	repo := infrastructure.NewRabbitRepositoryNotifikasi(rabbitMQ.Channel)
+	if errEmail := repo.SetupExchangeQueue(exchangeName, "email", "email"); errEmail != nil {
+		log.Fatalf("Failed to setup exchange and queue: %v", errEmail)
 	}
-
-	svc := service.NewRabbitMQService(rabbitMQ.Channel, exchangeName, routingKey)
-
+	if errSMS := repo.SetupExchangeQueue(exchangeName, "sms", "sms"); errSMS != nil {
+		log.Fatalf("Failed to setup exchange and queue: %v", errSMS)
+	}
+	svcEmail := service.NewRabbitMQService(rabbitMQ.Channel, exchangeName, "email")
+	svcSMS := service.NewRabbitMQService(rabbitMQ.Channel, exchangeName, "sms")
 	r := gin.Default()
-
-	handler.NewRabbitmqHandler(r, svc)
+	handler.NewRabbitmqHandlerEmail(r, svcEmail) //endpoint untuk publish email
+	handler.NewRabbitmqHandlerSMS(r, svcSMS)     //endpoint untuk publish sms
 	r.Run(":8080")
 }
