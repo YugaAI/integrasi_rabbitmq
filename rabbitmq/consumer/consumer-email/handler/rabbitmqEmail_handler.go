@@ -14,7 +14,7 @@ func NewConsumerHandler(svc *service.ConsumerServiceEmail) *ConsumerHandlerEmail
 }
 
 // Memberikan callback function (func(body []byte)) untuk menangani isi pesan setiap kali ada pesan baru yang masuk dari queue.
-func (h *ConsumerHandlerEmail) StartConsume() {
+func (h *ConsumerHandlerEmail) StartConsumeEmail() {
 	h.Service.ConsumeMessagesEmail(func(body []byte) {
 		log.Printf("Received message: %s", string(body))
 	})

@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fmt"
 	"rabbitmq/consumer/consumer-sms/handler"
 	"rabbitmq/consumer/consumer-sms/service"
 	"rabbitmq/infrastructure"
@@ -13,9 +14,10 @@ func main() {
 	rabbitMQ := infrastructure.NewConfigRabbitMQ(rabbitURL)
 	repoSMS := infrastructure.NewRabbitRepositorySMS(rabbitMQ.Channel)
 	if err := repoSMS.SetupExchangeQueue(exchange, "sms", "sms"); err != nil {
+		fmt.Println(err)
 	}
 	svcSMS := service.NewRabbitMQServiceConsumerSMS(rabbitMQ.Channel, "sms")
 	h := handler.NewConsumerHandler(svcSMS)
 
-	h.StartConsume()
+	h.StartConsumeSMS()
 }

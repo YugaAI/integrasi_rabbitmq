@@ -20,5 +20,5 @@ func main() {
 	svcEmail := service.NewRabbitMQServiceConsumerEmail(rabbitMQ.Channel, "email")
 	h := handler.NewConsumerHandler(svcEmail)
 
-	h.StartConsume()
+	h.StartConsumeEmail()
 }

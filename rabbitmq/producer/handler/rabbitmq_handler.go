@@ -19,6 +19,11 @@ func NewRabbitmqHandlerEmail(r *gin.Engine, service RabbitMQService) {
 	r.POST("/publish/email", handler.PublishEmail)
 }
 
+func NewRabbitmqHandlerRetry(r *gin.Engine, service RabbitMQService) {
+	handler := &RabbitmqHandler{service: service}
+	r.POST("/publish/retry", handler.PublishEmail)
+}
+
 func NewRabbitmqHandlerSMS(r *gin.Engine, service RabbitMQService) {
 	handler := &RabbitmqHandler{service: service}
 	r.POST("/publish/sms", handler.PublishSMS)
@@ -32,7 +37,9 @@ func (h *RabbitmqHandler) PublishEmail(c *gin.Context) {
 	}
 
 	if err := h.service.PublishMessage(payload); err != nil {
-		c.JSON(500, gin.H{"error": err.Error()})
+		c.JSON(500, gin.H{
+			"error": err.Error(),
+		})
 		return
 	}
 

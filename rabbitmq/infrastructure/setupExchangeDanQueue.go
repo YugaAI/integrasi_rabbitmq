@@ -28,6 +28,18 @@ func NewRabbitRepositoryEmail(ch *amqp091.Channel) *RabbitRepository {
 	}
 }
 
+func NewRabbitRepositoryRetry(ch *amqp091.Channel) *RabbitRepository {
+	return &RabbitRepository{
+		Channel: ch,
+	}
+}
+
+func NewRabbitRepositoryDelay(ch *amqp091.Channel) *RabbitRepository {
+	return &RabbitRepository{
+		Channel: ch,
+	}
+}
+
 // Setup khusus untuk Producer (declare exchange & queue)
 func (r *RabbitRepository) SetupExchangeQueue(exchange, queue, routingKey string) error {
 	// Membuat atau memastikan Exchange terdaftar di RabbitMQ
@@ -43,6 +55,7 @@ func (r *RabbitRepository) SetupExchangeQueue(exchange, queue, routingKey string
 		fmt.Errorf("failed to declare exchange: %w", err)
 	}
 
+	//delay := 5000
 	// Membuat atau memastikan Queue terdaftar di RabbitMQ
 	q, err := r.Channel.QueueDeclare(
 		queue,
@@ -51,6 +64,11 @@ func (r *RabbitRepository) SetupExchangeQueue(exchange, queue, routingKey string
 		false,
 		false,
 		nil,
+		//amqp091.Table{
+		//	"x-dead-letter-exchange":    exchange,
+		//	"x-dead-letter-routing-key": routingKey,
+		//	"x-message-ttl":             delay,
+		//},
 	)
 
 	if err != nil {
