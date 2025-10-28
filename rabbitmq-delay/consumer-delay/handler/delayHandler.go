@@ -19,6 +19,6 @@ func (h *ConsumerHandlerDelay) StartConsumeDelay() {
 		log.Printf("Received message: %s", string(body))
 	})
 	if err != nil {
-		log.Fatalf("Failed to consume message: %v", err)
+		log.Fatalf("Error to consume message: %v", err)
 	}
 }
